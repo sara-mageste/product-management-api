@@ -28,7 +28,6 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class AuthService {
 
     private static final int MAX_ATTEMPTS = 3;
@@ -154,6 +153,7 @@ public class AuthService {
         refreshTokenService.revoke(token);
     }
 
+    @Transactional
     public MessageResponseDTO forgotPassword(ForgotPasswordRequestDTO dto) {
 
         Optional<User> userOpt = userRepository.findByEmail(dto.email());
@@ -182,6 +182,7 @@ public class AuthService {
         );
     }
 
+    @Transactional
     public MessageResponseDTO resetPassword(ResetPasswordRequestDTO dto) {
 
         if (!dto.newPassword().equals(dto.confirmPassword())) {
