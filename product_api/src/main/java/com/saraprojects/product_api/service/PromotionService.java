@@ -4,6 +4,9 @@ import com.saraprojects.product_api.dto.PromotionCreateDTO;
 import com.saraprojects.product_api.dto.PromotionDTO;
 import com.saraprojects.product_api.enums.PromotionStatus;
 import com.saraprojects.product_api.enums.PromotionTargetType;
+import com.saraprojects.product_api.exception.ConflictException;
+import com.saraprojects.product_api.exception.InvalidRequestException;
+import com.saraprojects.product_api.exception.ResourceNotFoundException;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.model.Promotion;
 import com.saraprojects.product_api.repository.ProductRepository;
@@ -93,7 +96,7 @@ public class PromotionService {
 
         Promotion promotion = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Promotion not found with ID: " + id));
+                        new ResourceNotFoundException("Promotion not found with ID: " + id));
 
         return new PromotionDTO(promotion);
     }
@@ -102,13 +105,13 @@ public class PromotionService {
     public PromotionDTO createPromotion(PromotionCreateDTO dto) {
 
         if (dto.startDate().isAfter(dto.endDate())) {
-            throw new RuntimeException("Start date cannot be after end date");
+            throw new InvalidRequestException("Start date cannot be after end date");
         }
 
         if (dto.discountPercentage().compareTo(BigDecimal.ZERO) <= 0
                 || dto.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
 
-            throw new RuntimeException(
+            throw new InvalidRequestException(
                     "Discount percentage must be between 0 and 100");
         }
 
@@ -124,12 +127,12 @@ public class PromotionService {
         if (dto.targetType() == PromotionTargetType.PRODUCT) {
 
             if (dto.productId() == null) {
-                throw new RuntimeException("Product is required");
+                throw new InvalidRequestException("Product is required");
             }
 
             Product product = productRepository.findById(dto.productId())
                     .orElseThrow(() ->
-                            new RuntimeException("Product not found"));
+                            new ResourceNotFoundException("Product not found"));
 
             promotion.setProduct(product);
         }
@@ -137,7 +140,7 @@ public class PromotionService {
         if (dto.targetType() == PromotionTargetType.CATEGORY) {
 
             if (dto.category() == null) {
-                throw new RuntimeException("Category is required");
+                throw new InvalidRequestException("Category is required");
             }
 
             promotion.setCategory(dto.category());
@@ -159,14 +162,14 @@ public class PromotionService {
         if (dto.targetType() == PromotionTargetType.PRODUCT) {
 
             if (dto.productId() == null) {
-                throw new RuntimeException("Product is required");
+                throw new InvalidRequestException("Product is required");
             }
 
             List<Promotion> overlapping = repository.findOverlappingByProduct(
                     dto.productId(), dto.startDate(), dto.endDate());
 
             if (!overlapping.isEmpty()) {
-                throw new RuntimeException(
+                throw new ConflictException(
                         "This product already has a promotion overlapping this date range");
             }
         }
@@ -174,14 +177,14 @@ public class PromotionService {
         if (dto.targetType() == PromotionTargetType.CATEGORY) {
 
             if (dto.category() == null) {
-                throw new RuntimeException("Category is required");
+                throw new InvalidRequestException("Category is required");
             }
 
             List<Promotion> overlapping = repository.findOverlappingByCategory(
                     dto.category(), dto.startDate(), dto.endDate());
 
             if (!overlapping.isEmpty()) {
-                throw new RuntimeException(
+                throw new ConflictException(
                         "This category already has a promotion overlapping this date range");
             }
         }
@@ -192,10 +195,10 @@ public class PromotionService {
 
         Promotion promotion = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Promotion not found with ID: " + id));
+                        new ResourceNotFoundException("Promotion not found with ID: " + id));
 
         if (promotion.getStatus() == PromotionStatus.ACTIVE) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "Active promotions cannot be deleted");
         }
         repository.deleteById(id);
@@ -211,7 +214,7 @@ public class PromotionService {
                         p.getStatus() == PromotionStatus.ACTIVE);
 
         if (hasInvalidPromotion) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "Active promotions cannot be deleted");
         }
         repository.deleteAllById(ids);

@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -80,5 +81,25 @@ class ProductControllerTest {
                     int status = result.getResponse().getStatus();
                     assert status == 401 || status == 403 : "Expected 401 or 403, but got " + status;
                 });
+    }
+
+    @Test
+    void getProductById_nonExistentId_returns404() throws Exception {
+        String token = jwtService.generateAccessToken(sampleUser);
+
+        mockMvc.perform(get("/api/products/id/999999")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Product not found with ID: 999999"));
+    }
+
+    @Test
+    void getProducts_invalidSortField_returns400() throws Exception {
+        String token = jwtService.generateAccessToken(sampleUser);
+
+        mockMvc.perform(get("/api/products?sortBy=xyz,asc")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid sort field: xyz"));
     }
 }

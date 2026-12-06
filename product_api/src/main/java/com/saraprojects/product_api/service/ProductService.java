@@ -3,6 +3,8 @@ package com.saraprojects.product_api.service;
 import com.saraprojects.product_api.enums.ProductCategory;
 import com.saraprojects.product_api.enums.ProductStatus;
 import com.saraprojects.product_api.dto.ProductDTO;
+import com.saraprojects.product_api.exception.ConflictException;
+import com.saraprojects.product_api.exception.ResourceNotFoundException;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.repository.ProductRepository;
 import com.saraprojects.product_api.specification.ProductSpecification;
@@ -108,14 +110,14 @@ public class ProductService {
     // Find product by ID
     public ProductDTO getProductById(Long id) {
         Product product = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
         return buildProductDTO(product);
     }
 
     // Create new product
     public ProductDTO createProduct(ProductDTO dto) {
         if (repository.existsByCode(dto.getCode())) {
-            throw new RuntimeException("Product code already exists");
+            throw new ConflictException("Product code already exists");
         }
 
         Product product = dto.toEntity();
@@ -133,10 +135,10 @@ public class ProductService {
     // Update existing product
     public ProductDTO updateProduct(Long id, ProductDTO dto) {
         Product existing = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
 
         if (!existing.getCode().equals(dto.getCode()) && repository.existsByCode(dto.getCode())) {
-            throw new RuntimeException("Product code already exists");
+            throw new ConflictException("Product code already exists");
         }
 
         existing.setName(dto.getName());
@@ -161,7 +163,7 @@ public class ProductService {
     // Delete product
     public void deleteProduct(Long id) {
         if (!repository.existsById(id)) {
-            throw new RuntimeException("Product not found with ID: " + id);
+            throw new ResourceNotFoundException("Product not found with ID: " + id);
         }
         repository.deleteById(id);
     }
