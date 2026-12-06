@@ -12,6 +12,8 @@ const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_INFO_KEY = 'auth_user';
 
+const storage = sessionStorage;
+
 interface StoredUser {
   employeeCode: string;
   name: string;
@@ -79,11 +81,11 @@ export class AuthService {
   }
 
   getAccessToken(): string | null {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+    return storage.getItem(ACCESS_TOKEN_KEY);
   }
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+    return storage.getItem(REFRESH_TOKEN_KEY);
   }
 
   private hasValidTokens(): boolean {
@@ -91,7 +93,7 @@ export class AuthService {
   }
 
   private readStoredUser(): StoredUser | null {
-    const raw = localStorage.getItem(USER_INFO_KEY);
+    const raw = storage.getItem(USER_INFO_KEY);
     if (!raw) return null;
 
     try {
@@ -102,8 +104,8 @@ export class AuthService {
   }
 
   private storeSession(response: AuthResponse): void {
-    localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+    storage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
+    storage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
 
     const user: StoredUser = {
       employeeCode: response.employeeCode,
@@ -111,16 +113,16 @@ export class AuthService {
       avatarId: response.avatarId
     };
 
-    localStorage.setItem(USER_INFO_KEY, JSON.stringify(user));
+    storage.setItem(USER_INFO_KEY, JSON.stringify(user));
 
     this.isAuthenticated.set(true);
     this.currentUser.set(user);
   }
 
   private clearSession(): void {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(USER_INFO_KEY);
+    storage.removeItem(ACCESS_TOKEN_KEY);
+    storage.removeItem(REFRESH_TOKEN_KEY);
+    storage.removeItem(USER_INFO_KEY);
 
     this.isAuthenticated.set(false);
     this.currentUser.set(null);
