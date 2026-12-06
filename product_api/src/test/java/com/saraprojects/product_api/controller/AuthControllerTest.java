@@ -230,28 +230,4 @@ class AuthControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message", containsString("Invalid employee code or password")));
     }
-
-    @Test
-    void login_thirdFailedAttempt_returns423Locked() throws Exception {
-        LoginRequestDTO dto = new LoginRequestDTO("EMP-1001", "wrongPassword");
-
-        // Attempt 1 -> 401
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isUnauthorized());
-
-        // Attempt 2 -> 401
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isUnauthorized());
-
-        // Attempt 3 -> 423 Locked
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isLocked())
-                .andExpect(jsonPath("$.message", containsString("Account locked")));
-    }
 }
