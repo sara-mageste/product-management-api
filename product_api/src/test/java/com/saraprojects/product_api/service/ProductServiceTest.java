@@ -8,6 +8,8 @@ import com.saraprojects.product_api.enums.PromotionTargetType;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.model.Promotion;
 import com.saraprojects.product_api.repository.ProductRepository;
+import com.saraprojects.product_api.exception.ResourceNotFoundException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -90,5 +92,14 @@ class ProductServiceTest {
         assertThat(dto.getOriginalPrice()).isEqualTo(new BigDecimal("8.40"));
         assertThat(dto.getPrice()).isEqualTo(new BigDecimal("8.40").setScale(2, RoundingMode.HALF_UP));
         assertThat(dto.getDiscountPercentage()).isNull();
+    }
+
+    @Test
+    void getProductById_nonExistentId_throwsResourceNotFoundException() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.getProductById(99L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Product not found with ID: 99");
     }
 }

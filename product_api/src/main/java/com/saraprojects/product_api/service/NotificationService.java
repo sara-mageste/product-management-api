@@ -2,6 +2,7 @@ package com.saraprojects.product_api.service;
 
 import com.saraprojects.product_api.enums.NotificationType;
 import com.saraprojects.product_api.enums.PromotionTargetType;
+import com.saraprojects.product_api.exception.ResourceNotFoundException;
 import com.saraprojects.product_api.model.Notification;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.model.Promotion;
@@ -209,7 +210,7 @@ public class NotificationService {
     public Notification  markAsRead(Long id) {
 
         Notification notification = notificationRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Notification not found")
+                new ResourceNotFoundException("Notification not found")
         );
 
         notification.setRead(true);
