@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -21,9 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -46,7 +48,7 @@ class AuthControllerTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @MockBean
+    @MockitoBean
     private EmailService emailService;
 
     private User registeredUser;
@@ -157,6 +159,54 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.refreshToken", notNullValue()))
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.employeeCode").value("EMP-1001"));
+    }
+
+    @Test
+    void login_threeConsecutiveWrongPasswords_returns401Then401Then423() throws Exception {
+        String body = objectMapper.writeValueAsString(
+                new LoginRequestDTO("EMP-1001", "wrong-password"));
+
+        // 1st failure: 401, 2 attempts remaining
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value(containsString("2 attempt(s) remaining")));
+
+        // 2nd failure: 401, 1 attempt remaining
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value(containsString("1 attempt(s) remaining")));
+
+        // 3rd failure: account locked, 423
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.message").value(startsWith("Account locked")));
+    }
+
+    @Test
+    void login_afterLockout_correctPasswordStillReturns423() throws Exception {
+        String wrongBody = objectMapper.writeValueAsString(
+                new LoginRequestDTO("EMP-1001", "wrong-password"));
+
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(wrongBody));
+        }
+
+        String correctBody = objectMapper.writeValueAsString(
+                new LoginRequestDTO("EMP-1001", "password123"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(correctBody))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.message").value(startsWith("Account locked")));
     }
 
     @Test
