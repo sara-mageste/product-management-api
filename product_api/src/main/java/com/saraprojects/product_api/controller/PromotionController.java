@@ -5,6 +5,7 @@ import com.saraprojects.product_api.dto.PromotionDTO;
 import com.saraprojects.product_api.enums.PromotionStatus;
 import com.saraprojects.product_api.enums.PromotionTargetType;
 import com.saraprojects.product_api.service.PromotionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -52,7 +53,7 @@ public class PromotionController {
 
     // Create promotion
     @PostMapping
-    public ResponseEntity<PromotionDTO> createPromotion(@RequestBody PromotionCreateDTO dto) {
+    public ResponseEntity<PromotionDTO> createPromotion(@Valid @RequestBody PromotionCreateDTO dto) {
         return ResponseEntity.ok(service.createPromotion(dto)
         );
     }
