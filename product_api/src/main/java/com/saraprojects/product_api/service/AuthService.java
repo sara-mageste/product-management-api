@@ -100,20 +100,13 @@ public class AuthService {
             attempt.setLockedUntil(null);
         }
 
-        Optional<User> userOpt = userRepository.findByEmployeeCode(dto.employeeCode());
-
-        boolean passwordMatches = userOpt.isPresent()
-        && passwordEncoder.matches(dto.password(),  userOpt.get().getPassword());
-
-        if (!passwordMatches) {
-            registerFailedAttempt(attempt, now);
-        }
+        User user = userRepository.findByEmployeeCode(dto.employeeCode())
+                .filter(u -> passwordEncoder.matches(dto.password(), u.getPassword()))
+                .orElseThrow(() -> registerFailedAttempt(attempt, now));
 
         attempt.setFailedAttempts(0);
         attempt.setLockedUntil(null);
         loginAttemptRepository.save(attempt);
-
-        User user = userOpt.get();
 
         String accessToken = jwtService.generateAccessToken(user);
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
@@ -208,7 +201,7 @@ public class AuthService {
         return new MessageResponseDTO("Password reset successfully. You can now sign in with your new password.");
     }
 
-    private void registerFailedAttempt(LoginAttempt attempt, LocalDateTime now) {
+    private RuntimeException registerFailedAttempt(LoginAttempt attempt, LocalDateTime now) {
         int attempts = attempt.getFailedAttempts() + 1;
         attempt.setFailedAttempts(attempts);
 
@@ -216,12 +209,12 @@ public class AuthService {
             LocalDateTime lockedUntil = now.plusMinutes(LOCK_DURATION_MINUTES);
             attempt.setLockedUntil(lockedUntil);
             loginAttemptRepository.save(attempt);
-            throw new AccountLockedException(buildLockMessage(lockedUntil, now));
+            return new AccountLockedException(buildLockMessage(lockedUntil, now));
         }
 
         loginAttemptRepository.save(attempt);
         int remaining = MAX_ATTEMPTS - attempts;
-        throw new InvalidCredentialsException(
+        return new InvalidCredentialsException(
                 "Invalid employee code or password. " + remaining + " attempt(s) remaining before lockout."
         );
     }
