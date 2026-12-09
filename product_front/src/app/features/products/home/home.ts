@@ -12,6 +12,7 @@ import { ProductCategory } from '../enums/product-category.enum';
 
 import { ProductService } from '../service/product.service';
 import { NotificationService } from '../service/notification.service';
+import { AuthService } from '../service/auth.service';
 
 import { ProductCardComponent } from '../product-card/product-card'; 
 import { ProductModalComponent } from '../product-modal/product-modal';
@@ -111,6 +112,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private productService: ProductService,
     private cdr: ChangeDetectorRef,
     private notificationService: NotificationService,
+    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router,
     private toastService: ToastService
@@ -118,13 +120,19 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // Lifecycle
   ngOnInit(): void {
+    if (!this.authService.isAuthenticated()) {
+      return;
+    }
+
     this.loadProducts(0);
     this.checkUnreadNotifications();
 
     this.notificationsSubscription =
     this.notificationService.notificationsUpdated$
       .subscribe(() => { 
-        this.checkUnreadNotifications();
+        if (this.authService.isAuthenticated()) {
+          this.checkUnreadNotifications();
+        }
       });
 
     this.listenForProductNavigation();
@@ -300,11 +308,14 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   //Notifications
   checkUnreadNotifications() {
+    if (!this.authService.isAuthenticated()) return;
+
     this.notificationService.getNotifications().subscribe({
       next: (notifications: Notification[]) => {
         this.hasUnreadNotifications =
           notifications.some((notification: Notification) => !notification.read);
-      }
+      },
+      error: (err) => console.error('Error loading notifications', err)
     });
   }
 

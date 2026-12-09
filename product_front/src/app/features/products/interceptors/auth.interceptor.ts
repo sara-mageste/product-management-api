@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, filter, switchMap, take, throwError } from 'rxjs';
 
 import { AuthService } from '../service/auth.service';
 
@@ -31,6 +31,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       if (error.status !== 401 || isAuthEndpoint) {
         return throwError(() => error);
+      }
+
+      if (!authService.getRefreshToken()) {
+        authService.logout().subscribe();
+        router.navigate(['/login']);
+        return EMPTY;
       }
 
       if (!isRefreshing) {

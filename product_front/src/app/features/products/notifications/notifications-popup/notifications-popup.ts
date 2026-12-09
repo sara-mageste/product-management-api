@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { Notification } from '../../models/notification.model';
 import { NotificationService } from '../../service/notification.service';
+import { AuthService } from '../../service/auth.service';
 
 @Component({
   selector: 'app-notifications-popup',
@@ -13,7 +14,7 @@ import { NotificationService } from '../../service/notification.service';
   templateUrl: './notifications-popup.html',
   styleUrls: ['./notifications-popup.css']
 })
-export class NotificationsPopupComponent implements OnInit, OnDestroy {
+export class NotificationsPopupComponent implements OnDestroy {
 
   @Input() isOpen = false;
   @Output() close = new EventEmitter<void>();
@@ -25,22 +26,46 @@ export class NotificationsPopupComponent implements OnInit, OnDestroy {
 
   private notificationsSubscription?: Subscription;
 
-  constructor(private notificationService: NotificationService, private router: Router) {}
-
-  ngOnInit(): void {
-    this.loadNotifications();
-
-    this.notificationsSubscription =
-      this.notificationService.notificationsUpdated$.subscribe(() => {
-        this.loadNotifications();
-      });
+  constructor(
+    private notificationService: NotificationService,
+    private router: Router,
+    private authService: AuthService
+  ) {
+    effect(() => {
+      if (this.authService.isAuthenticated()) {
+        this.startNotificationSync();
+      } else {
+        this.stopNotificationSync();
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    this.stopNotificationSync();
+  }
+
+  private startNotificationSync(): void {
+    if (!this.notificationsSubscription) {
+      this.notificationsSubscription =
+        this.notificationService.notificationsUpdated$.subscribe(() => {
+          if (this.authService.isAuthenticated()) {
+            this.loadNotifications();
+          }
+        });
+    }
+
+    this.loadNotifications();
+  }
+
+  private stopNotificationSync(): void {
     this.notificationsSubscription?.unsubscribe();
+    this.notificationsSubscription = undefined;
+    this.notifications = [];
   }
 
   loadNotifications(): void {
+    if (!this.authService.isAuthenticated()) return;
+
     this.notificationService.getNotifications().subscribe({
       next: (data) => {
         this.notifications = data;
@@ -56,7 +81,7 @@ export class NotificationsPopupComponent implements OnInit, OnDestroy {
   }
 
   markAsRead(notification: Notification): void {
-    if (notification.read) return;
+    if (notification.read || !this.authService.isAuthenticated()) return;
 
     this.notificationService.markAsRead(notification.id).subscribe({
       next: () => {
@@ -70,7 +95,7 @@ export class NotificationsPopupComponent implements OnInit, OnDestroy {
   }
 
   markAllAsRead(): void {
-    if (this.loading) return;
+    if (this.loading || !this.authService.isAuthenticated()) return;
     this.loading = true;
 
     this.notificationService.markAllAsRead().subscribe({

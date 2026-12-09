@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnDestroy, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -22,7 +22,7 @@ import { AuthService } from '../service/auth.service';
     NotificationDetailsModalComponent
   ]
 })
-export class SideMenuComponent implements OnInit, OnDestroy {
+export class SideMenuComponent implements OnDestroy {
 
   @Input() isOpen = false;
 
@@ -56,22 +56,42 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService, 
     private router: Router,
     private authService: AuthService
-  ) {}
+  ) {
+    effect(() => {
+      if (this.authService.isAuthenticated()) {
+        this.startNotificationSync();
+      } else {
+        this.stopNotificationSync();
+      }
+    });
+  }
 
-  ngOnInit(): void {
-    this.notificationsSubscription =
-      this.notificationService.notificationsUpdated$.subscribe(() => {
-        this.refreshUnreadState();
-      });
+  ngOnDestroy(): void {
+    this.stopNotificationSync();
+  }
+
+  private startNotificationSync(): void {
+    if (!this.notificationsSubscription) {
+      this.notificationsSubscription =
+        this.notificationService.notificationsUpdated$.subscribe(() => {
+          if (this.authService.isAuthenticated()) {
+            this.refreshUnreadState();
+          }
+        });
+    }
 
     this.refreshUnreadState();
   }
 
-  ngOnDestroy(): void {
+  private stopNotificationSync(): void {
     this.notificationsSubscription?.unsubscribe();
+    this.notificationsSubscription = undefined;
+    this.hasUnreadNotifications.set(false);
   }
 
   refreshUnreadState(): void {
+    if (!this.authService.isAuthenticated()) return;
+
     this.notificationService.getNotifications().subscribe({
       next: (data) => {
         const unread = data.some(n => !n.read);
