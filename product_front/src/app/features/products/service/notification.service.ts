@@ -4,6 +4,7 @@ import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 import { Notification } from '../models/notification.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,7 @@ import { Notification } from '../models/notification.model';
 
 export class NotificationService {
 
-  private apiUrl = 'http://localhost:8080/notifications';
+  private apiUrl = `${environment.apiUrl}/notifications`;
   private notificationsUpdated = new BehaviorSubject<void>(undefined);
 
   notificationsUpdated$ = this.notificationsUpdated.asObservable();
