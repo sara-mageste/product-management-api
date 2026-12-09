@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy, signal } from '@angular/core'; 
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, ChangeDetectionStrategy, signal } from '@angular/core'; 
 import { CommonModule } from '@angular/common'; 
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -37,6 +37,9 @@ import { ToastService } from '../service/toast.service';
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'handleClickOutSide($event)'
+  }
 })
 
 export class HomeComponent implements OnInit, OnDestroy {
@@ -144,11 +147,15 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   //Click Outside Global
-  @HostListener('document:click', ['$event'])
-  
   handleClickOutSide(event: MouseEvent): void{
-    
-    const target = event.target as HTMLElement;
+    if (!this.isSearchOpen() && !this.isFilterOpen()) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (!target) {
+      return;
+    }
 
     if (target.closest('.modal-content')) {
       return;

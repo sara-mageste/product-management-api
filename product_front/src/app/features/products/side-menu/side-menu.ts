@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnDestroy, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, OnDestroy, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -16,6 +16,9 @@ import { AuthService } from '../service/auth.service';
   templateUrl: './side-menu.html',
   styleUrls: ['./side-menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  },
   imports: [
     AboutMeComponent,
     CommonModule,
@@ -108,7 +111,6 @@ export class SideMenuComponent implements OnDestroy {
     this.unreadStateChange.emit(hasUnread);
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen) return;
     const clickedInside = this.menuContainer.nativeElement.contains(event.target);

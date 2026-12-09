@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, HostListener, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, computed, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Promotion } from '../../models/promotion.model';
@@ -13,7 +13,10 @@ type StatusFilter = 'SCHEDULED' | 'ACTIVE' | 'FINISHED' | null;
   imports: [CommonModule, CalendarComponent],
   templateUrl: './promotions-list.html',
   styleUrl: './promotions-list.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class PromotionsListComponent{
 
@@ -120,8 +123,16 @@ export class PromotionsListComponent{
     if (keep !== 'status') this.isStatusMenuOpen.set(false);
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (
+      !this.isTargetTypeMenuOpen() &&
+      !this.isStartCalendarOpen() &&
+      !this.isEndCalendarOpen() &&
+      !this.isStatusMenuOpen()
+    ) {
+      return;
+    }
+
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.isTargetTypeMenuOpen.set(false);
       this.isStartCalendarOpen.set(false);
