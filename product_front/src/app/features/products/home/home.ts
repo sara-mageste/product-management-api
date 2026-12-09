@@ -402,6 +402,9 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.isDetailsOpen.set(true);
         this.isEditMode.set(false);
         this.mode.set('view');
+      },
+      error: (err) => {
+        this.toastService.show(err?.error?.message ?? 'Error loading product.', 'error');
       }
     });
   }
@@ -423,6 +426,9 @@ export class HomeComponent implements OnInit, OnDestroy {
           queryParamsHandling: 'merge',
           replaceUrl: true
         });
+      },
+      error: (err) => {
+        this.toastService.show(err?.error?.message ?? 'Error loading product.', 'error');
       }
     });
 }
@@ -560,6 +566,9 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.loadProductsWithFilters();
           this.notificationService.notifyNotificationsUpdated();
           this.toastService.show('Product created successfully!');
+        },
+        error: (err) => {
+          this.toastService.show(err?.error?.message ?? 'Error creating product.', 'error');
         }
       });
     } else {
@@ -572,6 +581,9 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.triedSave.set(false);
           this.loadProductsWithFilters();
           this.notificationService.notifyNotificationsUpdated();
+        },
+        error: (err) => {
+          this.toastService.show(err?.error?.message ?? 'Error updating product.', 'error');
         }
       });
     }
@@ -591,11 +603,17 @@ export class HomeComponent implements OnInit, OnDestroy {
     const selected = this.selectedProduct();
     if (!selected) return;
 
-    this.productService.deleteProduct(selected.id!).subscribe(() => {
-      this.showDeleteConfirm.set(false);
-      this.closeDetails();
-      this.loadProductsWithFilters();
-      this.toastService.show('Product removed successfully!');
+    this.productService.deleteProduct(selected.id!).subscribe({
+      next: () => {
+        this.showDeleteConfirm.set(false);
+        this.closeDetails();
+        this.loadProductsWithFilters();
+        this.toastService.show('Product removed successfully!');
+      },
+      error: (err) => {
+        this.showDeleteConfirm.set(false);
+        this.toastService.show(err?.error?.message ?? 'Error removing product.', 'error');
+      }
     });
 
   }
@@ -657,7 +675,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error('Error deleting products', err);
-          alert(err.error?.message || 'Error deleting products');
+          this.showBulkDeleteConfirm.set(false);
+          this.toastService.show(err?.error?.message ?? 'Error deleting products.', 'error');
         }
       });
   }

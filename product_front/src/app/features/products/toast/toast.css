@@ -13,7 +13,7 @@
   font-size: 14px;
   font-weight: 500;
 
-  z-index: 999;
+  z-index: 3000;
 
   animation: fadeInOut 4s ease forwards;
 }
