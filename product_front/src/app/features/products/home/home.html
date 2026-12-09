@@ -5,7 +5,7 @@
 
     <div class="sidebar-top">
 
-      <div #searchContainer class="search-container" [class.open]="isSearchOpen">
+      <div #searchContainer class="search-container" [class.open]="isSearchOpen()">
         <button class="action-icon" (click)="toggleSearch()">
           <span class="material-symbols-rounded">search</span>
         </button>
@@ -14,7 +14,8 @@
           #searchInput
           type="text"
           placeholder="Search products..."
-          [(ngModel)]="searchTerm"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
           (input)="search()"
         />
       </div>
@@ -25,7 +26,7 @@
         </button>
       </div>
 
-      <div #filterPanel class= "filters-panel" [class.open]="isFilterOpen"  (click)="$event.stopPropagation()">
+      <div #filterPanel class= "filters-panel" [class.open]="isFilterOpen()"  (click)="$event.stopPropagation()">
 
         <!-- SORT BY -->
         <div class="filter-group">
@@ -33,18 +34,18 @@
           <h4>SORT BY:</h4>
           
           <div class="filter-grid sort-row">
-            <label><input type="checkbox" (change)="setSortBy('name,asc')" [checked]="filters.sortBy === 'name,asc'"> A-Z </label>
-            <label><input type="checkbox" (change)="setSortBy('name,desc')" [checked]="filters.sortBy === 'name,desc'"> Z-A </label>
+            <label><input type="checkbox" (change)="setSortBy('name,asc')" [checked]="filters().sortBy === 'name,asc'"> A-Z </label>
+            <label><input type="checkbox" (change)="setSortBy('name,desc')" [checked]="filters().sortBy === 'name,desc'"> Z-A </label>
           </div>
 
           <div class="filter-grid sort-row">
-            <label><input type="checkbox" (change)="setSortBy('price,asc')" [checked]="filters.sortBy === 'price,asc'"> Price ↑ </label>
-            <label><input type="checkbox" (change)="setSortBy('price,desc')" [checked]="filters.sortBy === 'price,desc'"> Price ↓ </label>
+            <label><input type="checkbox" (change)="setSortBy('price,asc')" [checked]="filters().sortBy === 'price,asc'"> Price ↑ </label>
+            <label><input type="checkbox" (change)="setSortBy('price,desc')" [checked]="filters().sortBy === 'price,desc'"> Price ↓ </label>
           </div>
 
           <div class="filter-grid sort-row">
-            <label><input type="checkbox" (change)="setSortBy('quantity,asc')" [checked]="filters.sortBy === 'quantity,asc'"> Quantity ↑ </label>
-            <label><input type="checkbox" (change)="setSortBy('quantity,desc')" [checked]="filters.sortBy === 'quantity,desc'"> Quantity ↓ </label>
+            <label><input type="checkbox" (change)="setSortBy('quantity,asc')" [checked]="filters().sortBy === 'quantity,asc'"> Quantity ↑ </label>
+            <label><input type="checkbox" (change)="setSortBy('quantity,desc')" [checked]="filters().sortBy === 'quantity,desc'"> Quantity ↓ </label>
           </div>
         </div>
       
@@ -57,19 +58,19 @@
             <label>
               <input type="checkbox" 
               (change)="setStatus(ProductStatus.ACTIVE)" 
-              [checked]="filters.status === ProductStatus.ACTIVE"> 
+              [checked]="filters().status === ProductStatus.ACTIVE"> 
               Active 
             </label>
             <label>
               <input type="checkbox"
               (change)="setStatus(ProductStatus.INACTIVE)"
-              [checked]="filters.status === ProductStatus.INACTIVE"> 
+              [checked]="filters().status === ProductStatus.INACTIVE"> 
               Inactive 
             </label>
             <label>
               <input type="checkbox" 
               (change)="setStatus(ProductStatus.OUT_OF_STOCK)"
-              [checked]="filters.status === ProductStatus.OUT_OF_STOCK"> 
+              [checked]="filters().status === ProductStatus.OUT_OF_STOCK"> 
               Out of stock 
             </label>
           </div>
@@ -85,19 +86,19 @@
             <label>
               <input type="checkbox"
               (change)="toggleCategory(ProductCategory.FRUITS)"
-              [checked]="filters.categories.includes(ProductCategory.FRUITS)"> 
+              [checked]="filters().categories.includes(ProductCategory.FRUITS)"> 
               Fruits 
             </label>
             <label>
               <input type="checkbox"
               (change)="toggleCategory(ProductCategory.VEGETABLES)"
-              [checked]="filters.categories.includes(ProductCategory.VEGETABLES)"> 
+              [checked]="filters().categories.includes(ProductCategory.VEGETABLES)"> 
               Vegetables 
             </label>
             <label>
               <input type="checkbox"
               (change)="toggleCategory(ProductCategory.SWEETS)"
-              [checked]="filters.categories.includes(ProductCategory.SWEETS)"> 
+              [checked]="filters().categories.includes(ProductCategory.SWEETS)"> 
               Sweets 
             </label>
           </div>
@@ -111,9 +112,9 @@
           <h4>PRODUCTS PER PAGE:</h4>
 
           <div class="filter-grid">
-            <label><input type="checkbox" (change)="setPageSize(8)" [checked]="filters.pageSize === 8"> 8 </label>
-            <label><input type="checkbox" (change)="setPageSize(12)" [checked]="filters.pageSize === 12"> 12 </label>
-            <label><input type="checkbox" (change)="setPageSize(24)" [checked]="filters.pageSize === 24"> 24 </label>
+            <label><input type="checkbox" (change)="setPageSize(8)" [checked]="filters().pageSize === 8"> 8 </label>
+            <label><input type="checkbox" (change)="setPageSize(12)" [checked]="filters().pageSize === 12"> 12 </label>
+            <label><input type="checkbox" (change)="setPageSize(24)" [checked]="filters().pageSize === 24"> 24 </label>
           </div>
 
         </div>
@@ -125,7 +126,7 @@
     </div>
 
     <div class="sidebar-bottom">
-      <button *ngIf="currentPage > 0" class="action-icon back-button" (click)="previousPage()">
+      <button *ngIf="currentPage() > 0" class="action-icon back-button" (click)="previousPage()">
         <span class="material-symbols-rounded">keyboard_arrow_left</span>
       </button>
     </div>
@@ -136,22 +137,22 @@
 
   <main class="products-content">
 
-    <ng-container *ngIf="loading; else loadedState">
+    <ng-container *ngIf="loading(); else loadedState">
       <p>Loading products...</p>
     </ng-container>
 
     <ng-template #loadedState>
-      <div class="delete-toolbar" *ngIf="isDeleteMode">
+      <div class="delete-toolbar" *ngIf="isDeleteMode()">
           <span class="delete-message">
             SELECT THE PRODUCTS YOU WANT TO REMOVE
           </span>
           <div class="delete-right">
             <span class="selected-count">
-              {{ selectedProducts.length }} selected
+              {{ selectedProducts().length }} selected
             </span>
             <button
               class="delete-products-btn"
-              [disabled]="selectedProducts.length === 0"
+              [disabled]="selectedProducts().length === 0"
               (click)="deleteSelectedProducts()"
             >
               Delete products
@@ -159,13 +160,13 @@
           </div>
         </div>
 
-      <ng-container *ngIf="products.length > 0; else emptyState">
+      <ng-container *ngIf="products().length > 0; else emptyState">
         <section class="products-grid">
           <app-product-card
-            *ngFor="let product of products; trackBy: trackById"
+            *ngFor="let product of products(); trackBy: trackById"
             [product]="product"
             [isSelected]="isProductSelected(product.id!)"
-            [isDeleteMode]="isDeleteMode"
+            [isDeleteMode]="isDeleteMode()"
             (productClick)="handleProductClick($event)">
           </app-product-card>
         </section>
@@ -184,15 +185,15 @@
     <div class="sidebar-top">
       <button class="action-icon" (click)="toggleMenu()">
         <span class="material-symbols-rounded">menu</span>
-         <div class="menu-icon-dot" *ngIf="hasUnreadNotifications"></div>
+         <div class="menu-icon-dot" *ngIf="hasUnreadNotifications()"></div>
       </button>
     </div>
 
     <div class="sidebar-center">
-      <button *ngIf="!isDeleteMode" class="action-icon" (click)="openCreateProduct()">
+      <button *ngIf="!isDeleteMode()" class="action-icon" (click)="openCreateProduct()">
         <span class="material-symbols-rounded">add</span>
       </button>
-      <button *ngIf="isDeleteMode" class="action-icon close-delete-btn" (click)="toggleDeleteMode()">
+      <button *ngIf="isDeleteMode()" class="action-icon close-delete-btn" (click)="toggleDeleteMode()">
         <span class="material-symbols-rounded">close</span>
       </button>
       <button class="action-icon" (click)="toggleDeleteMode()">
@@ -201,7 +202,7 @@
     </div>
 
     <div class="sidebar-bottom">
-      <button *ngIf="currentPage < totalPages - 1" class="action-icon back-button" (click)="nextPage()">
+      <button *ngIf="currentPage() < totalPages() - 1" class="action-icon back-button" (click)="nextPage()">
         <span class="material-symbols-rounded">keyboard_arrow_right</span>
       </button>
     </div>
@@ -209,22 +210,22 @@
   </aside>
 
   <app-side-menu
-    [isOpen]="isMenuOpen"
-    (closeMenu)="isMenuOpen = false"
+    [isOpen]="isMenuOpen()"
+    (closeMenu)="isMenuOpen.set(false)"
     (openProductFromNotification)="openProductFromNotification($event)"
-    (unreadStateChange)="hasUnreadNotifications = $event">
+    (unreadStateChange)="hasUnreadNotifications.set($event)">
   </app-side-menu>
   
 </div>
 
 <app-product-modal
-  [isDetailsOpen]="isDetailsOpen"
-  [editableProduct]="editableProduct"
-  [isEditMode]="isEditMode"
-  [triedSave]="triedSave"
-  [showDiscountInfo]="showDiscountInfo"
-  [isCategoryOpen]="isCategoryOpen"
-  [mode]="mode"
+  [isDetailsOpen]="isDetailsOpen()"
+  [editableProduct]="editableProduct()"
+  [isEditMode]="isEditMode()"
+  [triedSave]="triedSave()"
+  [showDiscountInfo]="showDiscountInfo()"
+  [isCategoryOpen]="isCategoryOpen()"
+  [mode]="mode()"
 
   (closeAttempt)="handleCloseAttempt()"
   (enableEdit)="enableEdit()"
@@ -239,20 +240,20 @@
   (deleteProductClick)="deleteProduct()"
   (removeImage)="removeImage()"
   (imageSelected)="onImageSelected($event)"
-  [imageError]="imageError"
+  [imageError]="imageError()"
 ></app-product-modal>
 
 <app-confirmation-modal
-  [isOpen]="showDeleteConfirm"
+  [isOpen]="showDeleteConfirm()"
   [title]="'Delete product'"
-  [message]="'Are you sure you want to delete ' + selectedProduct?.name + '?'"
+  [message]="'Are you sure you want to delete ' + selectedProduct()?.name + '?'"
   [confirmText]="'Delete'"
   (confirm)="confirmDelete()"
   (cancel)="cancelDelete()"
 ></app-confirmation-modal>
 
 <app-confirmation-modal
-  [isOpen]="showExitConfirm"
+  [isOpen]="showExitConfirm()"
   [title]="'Unsaved changes'"
   [message]="'You have unsaved changes. Do you really want to leave?'"
   [confirmText]="'Leave'"
@@ -261,7 +262,7 @@
 ></app-confirmation-modal>
 
 <app-confirmation-modal
-  [isOpen]="showBulkDeleteConfirm"
+  [isOpen]="showBulkDeleteConfirm()"
   [title]="'Delete products'"
   [message]="'These products will be permanently removed. Are you sure?'"
   [confirmText]="'Delete'"

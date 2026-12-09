@@ -1,4 +1,4 @@
-import { Component, input, output, signal, HostListener, ElementRef, inject } from '@angular/core';
+import { Component, input, output, signal, HostListener, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CalendarComponent } from '../calendar/calendar';
 
 @Component({
@@ -6,7 +6,8 @@ import { CalendarComponent } from '../calendar/calendar';
   standalone: true,
   imports: [CalendarComponent],
   templateUrl: './date-field.html',
-  styleUrl: './date-field.css'
+  styleUrl: './date-field.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DateFieldComponent {
 

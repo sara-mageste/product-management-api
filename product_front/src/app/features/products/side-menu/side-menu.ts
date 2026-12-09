@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnDestroy, signal, computed, effect } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnDestroy, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -15,6 +15,7 @@ import { AuthService } from '../service/auth.service';
   standalone: true,
   templateUrl: './side-menu.html',
   styleUrls: ['./side-menu.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AboutMeComponent,
     CommonModule,
@@ -34,14 +35,14 @@ export class SideMenuComponent implements OnDestroy {
   @ViewChild('menuContainer')
   menuContainer!: ElementRef;
 
-  isAboutOpen = false;
-  isNotificationsOpen = false;
+  isAboutOpen = signal(false);
+  isNotificationsOpen = signal(false);
   notificationsEnabled = true;
 
   hasUnreadNotifications = signal (false);
 
-  selectedNotification: Notification | null = null;
-  isNotificationDetailsModalOpen = false;
+  selectedNotification = signal<Notification | null>(null);
+  isNotificationDetailsModalOpen = signal(false);
 
   private notificationsSubscription?: Subscription;
 
@@ -115,23 +116,23 @@ export class SideMenuComponent implements OnDestroy {
   }
 
   toggleAbout() {
-    this.isAboutOpen = !this.isAboutOpen;
-    if (this.isAboutOpen) this.isNotificationsOpen = false;
+    this.isAboutOpen.update(v => !v);
+    if (this.isAboutOpen()) this.isNotificationsOpen.set(false);
   }
 
   toggleNotifications() {
-    this.isNotificationsOpen = !this.isNotificationsOpen;
-    if (this.isNotificationsOpen) this.isAboutOpen = false;
+    this.isNotificationsOpen.update(v => !v);
+    if (this.isNotificationsOpen()) this.isAboutOpen.set(false);
   }
 
   openNotificationDetails(notification: Notification) {
-    this.selectedNotification = notification;
-    this.isNotificationDetailsModalOpen = true;
+    this.selectedNotification.set(notification);
+    this.isNotificationDetailsModalOpen.set(true);
   }
 
   goToProductFromNotification(notification: Notification) {
-    this.isNotificationDetailsModalOpen = false;
-    this.isNotificationsOpen = false;
+    this.isNotificationDetailsModalOpen.set(false);
+    this.isNotificationsOpen.set(false);
     this.openProductFromNotification.emit(notification.productId);
   }
 

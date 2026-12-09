@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, effect } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -12,7 +12,8 @@ import { AuthService } from '../../service/auth.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './notifications-popup.html',
-  styleUrls: ['./notifications-popup.css']
+  styleUrls: ['./notifications-popup.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NotificationsPopupComponent implements OnDestroy {
 
@@ -21,8 +22,8 @@ export class NotificationsPopupComponent implements OnDestroy {
   @Output() openNotificationDetails = new EventEmitter<any>();
   @Output() unreadStateChange = new EventEmitter<boolean>();
 
-  notifications: Notification[] = [];
-  loading: boolean = false;
+  notifications = signal<Notification[]>([]);
+  loading = signal(false);
 
   private notificationsSubscription?: Subscription;
 
@@ -60,7 +61,7 @@ export class NotificationsPopupComponent implements OnDestroy {
   private stopNotificationSync(): void {
     this.notificationsSubscription?.unsubscribe();
     this.notificationsSubscription = undefined;
-    this.notifications = [];
+    this.notifications.set([]);
   }
 
   loadNotifications(): void {
@@ -68,7 +69,7 @@ export class NotificationsPopupComponent implements OnDestroy {
 
     this.notificationService.getNotifications().subscribe({
       next: (data) => {
-        this.notifications = data;
+        this.notifications.set(data);
         this.unreadStateChange.emit(data.some(n => !n.read));
       },
       error: (err) => console.error('Error loading notifications', err)
@@ -85,28 +86,28 @@ export class NotificationsPopupComponent implements OnDestroy {
 
     this.notificationService.markAsRead(notification.id).subscribe({
       next: () => {
-        this.notifications = this.notifications.map(item =>
-          item.id === notification.id ? { ...item, read: true } : item
+        this.notifications.update(items =>
+          items.map(item => item.id === notification.id ? { ...item, read: true } : item)
         );
-        this.unreadStateChange.emit(this.notifications.some(n => !n.read));
+        this.unreadStateChange.emit(this.notifications().some(n => !n.read));
       },
       error: (err) => console.error('Error marking notification as read', err)
     });
   }
 
   markAllAsRead(): void {
-    if (this.loading || !this.authService.isAuthenticated()) return;
-    this.loading = true;
+    if (this.loading() || !this.authService.isAuthenticated()) return;
+    this.loading.set(true);
 
     this.notificationService.markAllAsRead().subscribe({
       next: () => {
-        this.notifications = this.notifications.map(n => ({ ...n, read: true }));
-        this.loading = false;
+        this.notifications.update(items => items.map(n => ({ ...n, read: true })));
+        this.loading.set(false);
         this.unreadStateChange.emit(false);
       },
       error: (err) => {
         console.error('Error marking all as read', err);
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }

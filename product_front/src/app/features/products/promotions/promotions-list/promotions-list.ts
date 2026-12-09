@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, HostListener, ElementRef, inject} from '@angular/core';
+import { Component, input, output, signal, computed, HostListener, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Promotion } from '../../models/promotion.model';
@@ -12,7 +12,8 @@ type StatusFilter = 'SCHEDULED' | 'ACTIVE' | 'FINISHED' | null;
   standalone: true,
   imports: [CommonModule, CalendarComponent],
   templateUrl: './promotions-list.html',
-  styleUrl: './promotions-list.css'
+  styleUrl: './promotions-list.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PromotionsListComponent{
 

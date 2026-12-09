@@ -1,4 +1,4 @@
-import { Component, input, output, signal, HostListener, ElementRef, inject } from '@angular/core';
+import { Component, input, output, signal, HostListener, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 
 export interface DropdownOption {
   id: string | number;
@@ -10,7 +10,8 @@ export interface DropdownOption {
   standalone: true,
   imports: [],
   templateUrl: './dropdown-select.html',
-  styleUrl: './dropdown-select.css'
+  styleUrl: './dropdown-select.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DropdownSelectComponent {
 

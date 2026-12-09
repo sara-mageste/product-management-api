@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, OnInit, inject, HostListener, ElementRef } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, inject, HostListener, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { DropdownSelectComponent, DropdownOption } from '../dropdown-select/dropdown-select';
 import { DateFieldComponent } from '../date-field/date-field';
@@ -13,7 +13,8 @@ import { ProductService } from '../../service/product.service';
   standalone: true,
   imports: [DropdownSelectComponent, DateFieldComponent],
   templateUrl: './promotion-form-modal.html',
-  styleUrl: './promotion-form-modal.css'
+  styleUrl: './promotion-form-modal.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PromotionFormModalComponent implements OnInit {
 

@@ -9,7 +9,7 @@
     </div>
 
     <div class="sidebar-bottom">
-      <button class="action-icon" *ngIf="currentPage > 0" (click)="previousPage()">
+      <button class="action-icon" *ngIf="currentPage() > 0" (click)="previousPage()">
         <span class="material-symbols-rounded">keyboard_arrow_left</span>
       </button>
     </div>
@@ -26,15 +26,15 @@
 
   <main class="notifications-content">
 
-    <ng-container *ngIf="loading">
+    <ng-container *ngIf="loading()">
       <p class="status-msg">Loading notifications...</p>
     </ng-container>
 
-    <ng-container *ngIf="!loading">
-      <div class="notifications-grid" *ngIf="pagedNotifications.length > 0; else emptyState">
+    <ng-container *ngIf="!loading()">
+      <div class="notifications-grid" *ngIf="pagedNotifications().length > 0; else emptyState">
 
         <app-notification-details
-          *ngFor="let notification of pagedNotifications"
+          *ngFor="let notification of pagedNotifications()"
           [notification]="notification"
           (goToProduct)="onNotificationAction($event)">
         </app-notification-details>
@@ -53,14 +53,14 @@
     <div class="sidebar-top">
       <button
         class="clear-btn"
-        [disabled]="notifications.length === 0"
+        [disabled]="notifications().length === 0"
         (click)="openClearConfirm()">
         Clear History
       </button>
     </div>
 
     <div class="sidebar-bottom">
-      <button class="action-icon" *ngIf="currentPage < totalPages - 1" (click)="nextPage()">
+      <button class="action-icon" *ngIf="currentPage() < totalPages() - 1" (click)="nextPage()">
         <span class="material-symbols-rounded">keyboard_arrow_right</span>
       </button>
     </div>
@@ -70,7 +70,7 @@
 </div>
 
 <app-confirmation-modal
-  [isOpen]="showClearHistoryConfirm"
+  [isOpen]="showClearHistoryConfirm()"
   [title]="'Clear notifications history'"
   [message]="'All notifications will be permanently deleted. Are you sure you want to continue?'"
   [confirmText]="'Clear history'"

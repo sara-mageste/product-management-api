@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../models/product.model';
@@ -12,6 +12,7 @@ import { Output, EventEmitter } from '@angular/core';
   imports: [CommonModule, FormsModule],
   templateUrl: './product-modal.html',
   styleUrl: './product-modal.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductModalComponent implements OnChanges {
 
@@ -40,13 +41,13 @@ export class ProductModalComponent implements OnChanges {
   ProductCategory = ProductCategory;
 
   private priceCents = 0;
-  priceDisplay = '0,00';
+  priceDisplay = signal('0,00');
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['editableProduct']) {
       const price = this.editableProduct?.originalPrice ?? this.editableProduct?.price ?? 0;
       this.priceCents = Math.round(price * 100);
-      this.priceDisplay = this.formatFromCents(this.priceCents);
+      this.priceDisplay.set(this.formatFromCents(this.priceCents));
     }
   }
   
@@ -107,7 +108,7 @@ export class ProductModalComponent implements OnChanges {
 
   private applyPriceChange(): void {
     const value = this.priceCents / 100;
-    this.priceDisplay = this.formatFromCents(this.priceCents);
+    this.priceDisplay.set(this.formatFromCents(this.priceCents));
 
     if (this.editableProduct) {
       this.editableProduct.price = value;

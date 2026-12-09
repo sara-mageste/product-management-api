@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-notification-details',
   templateUrl: './notification-details.html',
-  styleUrls: ['./notification-details.css']
+  styleUrls: ['./notification-details.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NotificationDetailsComponent {
 

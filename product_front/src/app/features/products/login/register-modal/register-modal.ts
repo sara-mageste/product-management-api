@@ -1,4 +1,4 @@
-import { Component, output, signal, computed } from '@angular/core';
+import { Component, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -13,7 +13,8 @@ const AVATAR_COUNT = 8;
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './register-modal.html',
-  styleUrl: './register-modal.css'
+  styleUrl: './register-modal.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RegisterModalComponent {
 

@@ -1,4 +1,4 @@
-import { OnInit, Component, signal, computed } from '@angular/core';
+import { OnInit, Component, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -19,7 +19,8 @@ type StatusFilter = 'SCHEDULED' | 'ACTIVE' | 'FINISHED' | null;
   standalone: true,
   imports: [CommonModule, PromotionsListComponent, PromotionFormModalComponent, ConfirmationModalComponent],
   templateUrl: './promotions.html',
-  styleUrl: './promotions.css'
+  styleUrl: './promotions.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PromotionsComponent implements OnInit {
 
