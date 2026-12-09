@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -38,8 +38,7 @@ export class NotificationsHistoryComponent implements OnInit {
   constructor(
     private notificationService: NotificationService,
     private location: Location,
-    private router: Router,
-    private cdr: ChangeDetectorRef
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -53,12 +52,10 @@ export class NotificationsHistoryComponent implements OnInit {
       next: (data) => {
         this.notifications.set(data);
         this.loading.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error loading notifications', err);
         this.loading.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
@@ -93,12 +90,10 @@ export class NotificationsHistoryComponent implements OnInit {
         this.notifications.set([]);
         this.currentPage.set(0);
         this.showClearHistoryConfirm.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error clearing notifications history', err);
         this.showClearHistoryConfirm.set(false);
-        this.cdr.detectChanges();
       }
     });
   }

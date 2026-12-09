@@ -291,12 +291,10 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.products.set(response?.products ?? []);
         this.totalPages.set(response?.totalPages ?? 0);
         this.loading.set(false);
-        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage.set('Error loading products');
         this.loading.set(false);
-        this.cdr.markForCheck();
       }
     });
   }
@@ -397,7 +395,6 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.isDetailsOpen.set(true);
         this.isEditMode.set(false);
         this.mode.set('view');
-        this.cdr.detectChanges();
       }
     });
   }
@@ -419,8 +416,6 @@ export class HomeComponent implements OnInit, OnDestroy {
           queryParamsHandling: 'merge',
           replaceUrl: true
         });
-
-        this.cdr.detectChanges();
       }
     });
 }
