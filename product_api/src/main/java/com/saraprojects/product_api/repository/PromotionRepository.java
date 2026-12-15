@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 
 public interface PromotionRepository extends JpaRepository<Promotion, Long>, JpaSpecificationExecutor<Promotion> {
     List<Promotion> findByProductId(Long productId);
+    List<Promotion> findByProductIdIn(List<Long> productIds);
     List<Promotion> findByCategory(ProductCategory category);
 
     @Query("""

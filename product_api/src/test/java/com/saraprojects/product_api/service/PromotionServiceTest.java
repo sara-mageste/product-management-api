@@ -5,6 +5,7 @@ import com.saraprojects.product_api.dto.PromotionDTO;
 import com.saraprojects.product_api.enums.ProductCategory;
 import com.saraprojects.product_api.enums.PromotionStatus;
 import com.saraprojects.product_api.enums.PromotionTargetType;
+import com.saraprojects.product_api.exception.ConflictException;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.model.Promotion;
 import com.saraprojects.product_api.repository.ProductRepository;
@@ -295,5 +296,27 @@ class PromotionServiceTest {
         promotionService.deletePromotions(List.of(1L, 2L));
 
         verify(repository).deleteAllById(List.of(1L, 2L));
+    }
+
+    @Test
+    void removePromotionsForProducts_withActivePromotion_throwsConflict() {
+        Promotion active = Promotion.builder().id(1L).status(PromotionStatus.ACTIVE).build();
+        when(repository.findByProductIdIn(List.of(1L))).thenReturn(List.of(active));
+
+        assertThatThrownBy(() -> promotionService.removePromotionsForProducts(List.of(1L)))
+                .isInstanceOf(ConflictException.class);
+
+        verify(repository, never()).deleteAll(any());
+    }
+
+    @Test
+    void removePromotionsForProducts_onlyScheduledAndFinished_deletesThem() {
+        Promotion scheduled = Promotion.builder().id(1L).status(PromotionStatus.SCHEDULED).build();
+        Promotion finished = Promotion.builder().id(2L).status(PromotionStatus.FINISHED).build();
+        when(repository.findByProductIdIn(List.of(1L))).thenReturn(List.of(scheduled, finished));
+
+        promotionService.removePromotionsForProducts(List.of(1L));
+
+        verify(repository).deleteAll(List.of(scheduled, finished));
     }
 }

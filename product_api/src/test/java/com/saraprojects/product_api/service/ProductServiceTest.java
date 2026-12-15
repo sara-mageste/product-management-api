@@ -5,6 +5,7 @@ import com.saraprojects.product_api.enums.ProductCategory;
 import com.saraprojects.product_api.enums.ProductStatus;
 import com.saraprojects.product_api.enums.PromotionStatus;
 import com.saraprojects.product_api.enums.PromotionTargetType;
+import com.saraprojects.product_api.exception.ConflictException;
 import com.saraprojects.product_api.model.Product;
 import com.saraprojects.product_api.model.Promotion;
 import com.saraprojects.product_api.repository.ProductRepository;
@@ -20,10 +21,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
@@ -101,5 +103,27 @@ class ProductServiceTest {
         assertThatThrownBy(() -> productService.getProductById(99L))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Product not found with ID: 99");
+    }
+
+    @Test
+    void deleteProduct_existingProduct_removesPromotionsThenDeletes() {
+        when(repository.existsById(1L)).thenReturn(true);
+
+        productService.deleteProduct(1L);
+
+        verify(promotionService).removePromotionsForProducts(List.of(1L));
+        verify(repository).deleteById(1L);
+    }
+
+    @Test
+    void deleteProduct_withActivePromotion_throwsConflictAndDoesNotDelete() {
+        when(repository.existsById(1L)).thenReturn(true);
+        doThrow(new ConflictException("Products with active promotions cannot be deleted"))
+                .when(promotionService).removePromotionsForProducts(List.of(1L));
+
+        assertThatThrownBy(() -> productService.deleteProduct(1L))
+                .isInstanceOf(ConflictException.class);
+
+        verify(repository, never()).deleteById(any());
     }
 }
