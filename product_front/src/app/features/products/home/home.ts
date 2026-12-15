@@ -114,7 +114,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   constructor(
     private productService: ProductService,
-    private cdr: ChangeDetectorRef,
     private notificationService: NotificationService,
     private authService: AuthService,
     private route: ActivatedRoute,
@@ -712,16 +711,21 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     reader.onload = () => {
       const base64 = reader.result as string;
+      const editable = this.editableProduct();
+      if (!editable) return;
 
-      //Update preview immediately
-      this.editableProduct()!.imageUrl = base64;
-      
-      if (this.selectedProduct()) {
-      this.selectedProduct()!.imageUrl = base64;
-    }
+      // New object references so the OnPush modal updates the preview
+      this.editableProduct.set({ ...editable, imageUrl: base64 });
 
-      this.cdr.detectChanges();
-      this.saveImage(base64);
+      const selected = this.selectedProduct();
+      if (selected) {
+        this.selectedProduct.set({ ...selected, imageUrl: base64 });
+      }
+
+      // Create mode has no id yet: the image is sent with the POST on save
+      if (editable.id) {
+        this.saveImage(base64);
+      }
     };
 
     reader.readAsDataURL(file);
@@ -736,8 +740,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     this.productService.updateProduct(productToUpdate).subscribe({
       next: (updatedProduct) => {
-        this.selectedProduct.set({...updatedProduct});
-        this.editableProduct.set({ ...updatedProduct});
+        const normalized = this.normalizeForEditing(updatedProduct);
+        this.selectedProduct.set({...normalized});
+        this.editableProduct.set({...normalized});
         this.loadProductsWithFilters();
       },
       error: (err) => console.error("Error updating image", err),
@@ -748,15 +753,20 @@ export class HomeComponent implements OnInit, OnDestroy {
     const editable = this.editableProduct();
     if (!editable) return;
 
-    editable.imageUrl = null;
-    this.selectedProduct()!.imageUrl = null;
+    this.editableProduct.set({ ...editable, imageUrl: null });
 
-    const productToUpdate = {...editable, imageUrl: null};
+    const selected = this.selectedProduct();
+    if (selected) {
+      this.selectedProduct.set({ ...selected, imageUrl: null });
+    }
 
-    this.productService.updateProduct(productToUpdate).subscribe({
+    if (!editable.id) return; // create mode: nothing to save yet
+
+    this.productService.updateProduct({ ...editable, imageUrl: null }).subscribe({
       next: (updatedProduct) => {
-        this.selectedProduct.set({...updatedProduct});
-        this.editableProduct.set({ ...updatedProduct});
+        const normalized = this.normalizeForEditing(updatedProduct);
+        this.selectedProduct.set({...normalized});
+        this.editableProduct.set({...normalized});
         this.loadProductsWithFilters();
       },
       error: (err) => console.error("Error removing image", err),

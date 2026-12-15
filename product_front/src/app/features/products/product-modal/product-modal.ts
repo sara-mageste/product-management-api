@@ -45,7 +45,7 @@ export class ProductModalComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['editableProduct']) {
-      const price = this.editableProduct?.originalPrice ?? this.editableProduct?.price ?? 0;
+      const price = this.editableProduct?.price ?? 0;
       this.priceCents = Math.round(price * 100);
       this.priceDisplay.set(this.formatFromCents(this.priceCents));
     }
