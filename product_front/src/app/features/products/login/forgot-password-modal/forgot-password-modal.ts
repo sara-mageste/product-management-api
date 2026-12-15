@@ -1,4 +1,4 @@
-import { Component, output, signal, computed } from '@angular/core';
+import { Component, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,7 +12,8 @@ type Step = 'request' | 'reset' | 'done';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './forgot-password-modal.html',
-  styleUrl: './forgot-password-modal.css'
+  styleUrl: './forgot-password-modal.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ForgotPasswordModalComponent {
 

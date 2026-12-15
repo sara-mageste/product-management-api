@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Product } from '../models/product.model';
+import { environment } from '../../../../environments/environment';
 
 export interface PagedProductResponse {
   products: Product[];
@@ -15,7 +16,7 @@ export interface PagedProductResponse {
 @Injectable({ providedIn: 'root' })
 export class ProductService {
 
-  private readonly API_URL = 'http://localhost:8080/api/products';
+  private readonly API_URL = `${environment.apiUrl}/api/products`;
 
   constructor(private http: HttpClient) {}
 

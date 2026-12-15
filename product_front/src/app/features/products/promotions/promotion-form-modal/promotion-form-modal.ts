@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, OnInit, inject, HostListener, ElementRef } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, inject, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { DropdownSelectComponent, DropdownOption } from '../dropdown-select/dropdown-select';
 import { DateFieldComponent } from '../date-field/date-field';
@@ -13,7 +13,11 @@ import { ProductService } from '../../service/product.service';
   standalone: true,
   imports: [DropdownSelectComponent, DateFieldComponent],
   templateUrl: './promotion-form-modal.html',
-  styleUrl: './promotion-form-modal.css'
+  styleUrl: './promotion-form-modal.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class PromotionFormModalComponent implements OnInit {
 
@@ -97,8 +101,8 @@ export class PromotionFormModalComponent implements OnInit {
     this.isTypeMenuOpen.set(false);
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (!this.isTypeMenuOpen()) return;
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.isTypeMenuOpen.set(false);
     }

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -161,15 +162,19 @@ public class ProductService {
     }
 
     // Delete product
+    @Transactional
     public void deleteProduct(Long id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Product not found with ID: " + id);
         }
+        promotionService.removePromotionsForProducts(List.of(id));
         repository.deleteById(id);
     }
 
+    @Transactional
     // Delete selected products
     public void deleteProducts(List<Long> ids) {
+        promotionService.removePromotionsForProducts(ids);
         repository.deleteAllById(ids);
     }
 }

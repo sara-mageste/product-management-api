@@ -8,6 +8,8 @@ import {
   ForgotPasswordRequest, ResetPasswordRequest, MessageResponse
 } from '../models/auth.model';
 
+import { environment } from '../../../../environments/environment';
+
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_INFO_KEY = 'auth_user';
@@ -23,7 +25,7 @@ interface StoredUser {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = `${environment.apiUrl}/api/auth`;
 
   isAuthenticated = signal<boolean>(this.hasValidTokens());
   currentUser = signal<StoredUser | null>(this.readStoredUser());
@@ -42,6 +44,7 @@ export class AuthService {
     const refreshToken = this.getRefreshToken();
 
     if (!refreshToken) {
+      this.clearSession();
       return throwError(() => new Error('No refresh token available'));
     }
 

@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 interface CalendarDay {
   date: Date;
@@ -12,7 +12,8 @@ interface CalendarDay {
   standalone: true,
   imports: [],
   templateUrl: './calendar.html',
-  styleUrl: './calendar.css'
+  styleUrl: './calendar.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CalendarComponent {
 

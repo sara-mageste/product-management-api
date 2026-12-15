@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Promotion, PagedPromotionResponse } from '../models/promotion.model';
 import { PromotionCreateRequest } from '../models/promotion-create.model';
+import { environment } from '../../../../environments/environment';
 
 export interface PromotionFilters {
   targetType?: 'PRODUCT' | 'CATEGORY' | null;
@@ -16,7 +17,7 @@ export interface PromotionFilters {
 })
 export class PromotionService {
 
-  private readonly apiUrl = 'http://localhost:8080/api/promotions';
+  private readonly apiUrl = `${environment.apiUrl}/api/promotions`;
 
   constructor(private http: HttpClient) {}
 

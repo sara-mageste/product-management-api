@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Output, EventEmitter } from '@angular/core';
 
@@ -7,7 +7,8 @@ import { Output, EventEmitter } from '@angular/core';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './about-me.html',
-  styleUrls: ['./about-me.css']
+  styleUrls: ['./about-me.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AboutMeComponent {
 

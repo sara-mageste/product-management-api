@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, OnDestroy, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -15,6 +15,10 @@ import { AuthService } from '../service/auth.service';
   standalone: true,
   templateUrl: './side-menu.html',
   styleUrls: ['./side-menu.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  },
   imports: [
     AboutMeComponent,
     CommonModule,
@@ -22,7 +26,7 @@ import { AuthService } from '../service/auth.service';
     NotificationDetailsModalComponent
   ]
 })
-export class SideMenuComponent implements OnInit, OnDestroy {
+export class SideMenuComponent implements OnDestroy {
 
   @Input() isOpen = false;
 
@@ -34,14 +38,14 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   @ViewChild('menuContainer')
   menuContainer!: ElementRef;
 
-  isAboutOpen = false;
-  isNotificationsOpen = false;
+  isAboutOpen = signal(false);
+  isNotificationsOpen = signal(false);
   notificationsEnabled = true;
 
   hasUnreadNotifications = signal (false);
 
-  selectedNotification: Notification | null = null;
-  isNotificationDetailsModalOpen = false;
+  selectedNotification = signal<Notification | null>(null);
+  isNotificationDetailsModalOpen = signal(false);
 
   private notificationsSubscription?: Subscription;
 
@@ -56,22 +60,42 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService, 
     private router: Router,
     private authService: AuthService
-  ) {}
+  ) {
+    effect(() => {
+      if (this.authService.isAuthenticated()) {
+        this.startNotificationSync();
+      } else {
+        this.stopNotificationSync();
+      }
+    });
+  }
 
-  ngOnInit(): void {
-    this.notificationsSubscription =
-      this.notificationService.notificationsUpdated$.subscribe(() => {
-        this.refreshUnreadState();
-      });
+  ngOnDestroy(): void {
+    this.stopNotificationSync();
+  }
+
+  private startNotificationSync(): void {
+    if (!this.notificationsSubscription) {
+      this.notificationsSubscription =
+        this.notificationService.notificationsUpdated$.subscribe(() => {
+          if (this.authService.isAuthenticated()) {
+            this.refreshUnreadState();
+          }
+        });
+    }
 
     this.refreshUnreadState();
   }
 
-  ngOnDestroy(): void {
+  private stopNotificationSync(): void {
     this.notificationsSubscription?.unsubscribe();
+    this.notificationsSubscription = undefined;
+    this.hasUnreadNotifications.set(false);
   }
 
   refreshUnreadState(): void {
+    if (!this.authService.isAuthenticated()) return;
+
     this.notificationService.getNotifications().subscribe({
       next: (data) => {
         const unread = data.some(n => !n.read);
@@ -87,7 +111,6 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     this.unreadStateChange.emit(hasUnread);
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen) return;
     const clickedInside = this.menuContainer.nativeElement.contains(event.target);
@@ -95,23 +118,23 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   }
 
   toggleAbout() {
-    this.isAboutOpen = !this.isAboutOpen;
-    if (this.isAboutOpen) this.isNotificationsOpen = false;
+    this.isAboutOpen.update(v => !v);
+    if (this.isAboutOpen()) this.isNotificationsOpen.set(false);
   }
 
   toggleNotifications() {
-    this.isNotificationsOpen = !this.isNotificationsOpen;
-    if (this.isNotificationsOpen) this.isAboutOpen = false;
+    this.isNotificationsOpen.update(v => !v);
+    if (this.isNotificationsOpen()) this.isAboutOpen.set(false);
   }
 
   openNotificationDetails(notification: Notification) {
-    this.selectedNotification = notification;
-    this.isNotificationDetailsModalOpen = true;
+    this.selectedNotification.set(notification);
+    this.isNotificationDetailsModalOpen.set(true);
   }
 
   goToProductFromNotification(notification: Notification) {
-    this.isNotificationDetailsModalOpen = false;
-    this.isNotificationsOpen = false;
+    this.isNotificationDetailsModalOpen.set(false);
+    this.isNotificationsOpen.set(false);
     this.openProductFromNotification.emit(notification.productId);
   }
 

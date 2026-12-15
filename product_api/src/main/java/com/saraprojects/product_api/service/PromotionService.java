@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -242,5 +243,19 @@ public class PromotionService {
                 .filter(p -> p.getStatus() == PromotionStatus.ACTIVE)
                 .findFirst()
                 .orElse(null);
+    }
+
+    @Transactional
+    public void removePromotionsForProducts(List<Long> productIds) {
+        List<Promotion> promotions = repository.findByProductIdIn(productIds);
+
+        boolean hasActive = promotions.stream()
+                .anyMatch(p -> p.getStatus() == PromotionStatus.ACTIVE);
+
+        if (hasActive) {
+            throw new ConflictException("Products with active promotions cannot be deleted");
+        }
+
+        repository.deleteAll(promotions);
     }
 }

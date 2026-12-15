@@ -1,4 +1,4 @@
-import { Component, input, output, signal, HostListener, ElementRef, inject } from '@angular/core';
+import { Component, input, output, signal, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CalendarComponent } from '../calendar/calendar';
 
 @Component({
@@ -6,7 +6,11 @@ import { CalendarComponent } from '../calendar/calendar';
   standalone: true,
   imports: [CalendarComponent],
   templateUrl: './date-field.html',
-  styleUrl: './date-field.css'
+  styleUrl: './date-field.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class DateFieldComponent {
 
@@ -35,8 +39,8 @@ export class DateFieldComponent {
     this.isOpen.set(false);
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (!this.isOpen()) return;
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.isOpen.set(false);
     }

@@ -52,7 +52,7 @@
               #priceInput
               type="text"
               inputmode="numeric"
-              [value]="priceDisplay"
+              [value]="priceDisplay()"
               (keydown)="onPriceKeydown($event)"
               (paste)="onPricePaste($event)"
               (focus)="onPriceFocus(priceInput)"

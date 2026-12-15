@@ -45,20 +45,20 @@
 </div>
 
 <app-about-me
-  [isOpen]="isAboutOpen"
-  (close)="isAboutOpen = false">
+  [isOpen]="isAboutOpen()"
+  (close)="isAboutOpen.set(false)">
 </app-about-me>
 
 <app-notifications-popup
-  [isOpen]="isNotificationsOpen"
-  (close)="isNotificationsOpen = false"
+  [isOpen]="isNotificationsOpen()"
+  (close)="isNotificationsOpen.set(false)"
   (openNotificationDetails)="openNotificationDetails($event)"
   (unreadStateChange)="onNotificationsStateChange($event)">
 </app-notifications-popup>
 
 <app-notification-details-modal
-  *ngIf="isNotificationDetailsModalOpen"
-  [notification]="selectedNotification"
-  (close)="isNotificationDetailsModalOpen = false"
+  *ngIf="isNotificationDetailsModalOpen()"
+  [notification]="selectedNotification()"
+  (close)="isNotificationDetailsModalOpen.set(false)"
   (goToProduct)="goToProductFromNotification($event)">
 </app-notification-details-modal>

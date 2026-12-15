@@ -15,7 +15,7 @@
 
     <div class="notifications-list">
 
-        <div class="notification-card" *ngFor="let notification of notifications" [class.read]="notification.read" (click)="openNotification(notification)">
+        <div class="notification-card" *ngFor="let notification of notifications()" [class.read]="notification.read" (click)="openNotification(notification)">
 
             <div class="notification-content">
 
@@ -26,7 +26,7 @@
 
         </div>
 
-        <div class="empty-notifications" *ngIf="notifications.length === 0">
+        <div class="empty-notifications" *ngIf="notifications().length === 0">
             No notifications at the moment.
         </div>
         
